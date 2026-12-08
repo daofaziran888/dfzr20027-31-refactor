@@ -41,11 +41,11 @@ export function action(element, event, fn) {
     }
   });
 }
-export function list(items, render, empty) {
+export function list(items, render, empty, container = $("items")) {
   const nodes = items.map((item) => {
     const article = document.createElement("article");
     render(article, item);
     return article;
   });
-  $("items").replaceChildren(...(nodes.length ? nodes : [empty]));
+  container.replaceChildren(...(nodes.length ? nodes : [empty]));
 }

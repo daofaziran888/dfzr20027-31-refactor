@@ -75,4 +75,12 @@ npm run build
 
 ## 工作台使用
 
-移动入口 /desk/index.html。使用 HTTPS 或 localhost 首次在线打开。草稿存于 localStorage，确认的日志存于 IndexedDB。支持定位、离线重开及 JSON 导出，数据按设备及站点保留。
+移动入口 /desk/index.html。使用 HTTPS 或 localhost 首次在线打开。草稿存于 localStorage，观察日志存于 IndexedDB（库名 `field-notebook-v1`，store `observations`）。支持定位、离线重开及 JSON 导出，数据按设备及站点保留。
+
+移动观察的确认与交班收拢在 `frontend/public/desk/`：
+
+- `confirmation.js` 是本机日志确认与交班导出共用的唯一确认口径（纯函数，可被 vitest 直接测试，见 `frontend/tests/desk-confirmation.test.ts`）：核对观察原字段（编号 `id`、点位 `site`、笔记 `note`、时间 `created`）、确认联（`confirmId`、来源时间 `sourceTime` 与观察时间一致）以及完整交班信封。
+- 「保存到本机」仍走原表单入口、原字段与 `field-notebook.json` 数组导出格式；旧版只有 `id/site/note/point/created` 的记录继续原样回读，归为「仅编辑中」。
+- 每条观察经「确认观察」取得确认联后才能「发起交班」，同一确认只分配一个交班标识（接收号 `JB-…`）；交班可「导出完整交班材料」（含来源时间与确认联的信封，旧版观察数组会被接收核对拒绝，不能冒充完整交班），也可「本机续交完整材料」或「原号等待恢复」后「恢复验证并补发」。
+- 手机返回前台（`visibilitychange`/`pageshow`）时，未完成交班在原接收号下恢复，不换号、不产生重复有效标识。
+- `bridge.js` 把已交付材料按巡检字段写入同源 localStorage 键 `field-notebook:received-patrol`；`src/data/local-store.ts` 将其幂等合并进 `patrol` 巡检记录，因此 `/patrol` 可直接查看已接材料并发起巡检复查。

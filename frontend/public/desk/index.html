@@ -1,7 +1,12 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#166554"><title>防汛装备检查记录助手</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./desk.css">
-</head><body><main><header><a href="/warehouse">业务模块</a><h1>防汛装备检查记录助手</h1><p>用手机记录点位与观察。首次打开后，可在离线状态下继续填写和保存。</p></header>
+</head>
+<body><main><header>
+  <a href="/warehouse" data-testid="go-workbench">业务模块</a>
+  <a href="/patrol" id="go-patrol" data-testid="go-patrol">巡检记录 · 已接材料</a>
+  <h1>防汛装备检查记录助手</h1><p>用手机记录点位与观察。首次打开后，可在离线状态下继续填写和保存；观察确认后可交班给巡检复查。</p>
+</header>
 <output id="status" aria-live="polite"></output><section>
   <h2>现场观察</h2>
   <form id="form">
@@ -19,14 +24,29 @@
       <button id="locate" class="secondary" type="button">记录当前位置</button
       ><small id="location"></small>
     </div>
-    <p><button>保存到本机</button></p>
+    <p><button type="submit" id="save" data-testid="save-observation">保存到本机</button></p>
   </form>
 </section>
 <section>
   <div class="controls">
     <h2>本机日志</h2>
-    <button id="export" class="secondary">导出日志</button>
+    <button id="export" class="secondary" type="button" data-testid="export-log">导出日志</button>
+    <button id="resume-check" class="secondary" type="button" data-testid="resume-check">恢复检查</button>
   </div>
+  <p class="hint">保存即写入本机日志（观察编号、时间、点位保持旧版可读）。在每条日志上完成「观察确认」取得确认联，再发起交班；已确认与仅编辑中的观察分开处理。</p>
   <div id="items"></div>
+</section>
+<section id="recovery-section" class="recovery-section" hidden>
+  <h2>未完成交班恢复</h2>
+  <p id="recovery-summary" class="hint"></p>
+  <div id="recovery-items"></div>
+</section>
+<section>
+  <div class="controls">
+    <h2>巡检已接材料</h2>
+    <a class="button-link" href="/patrol" data-testid="open-patrol">前往巡检查看</a>
+  </div>
+  <p class="hint">本机续交或原号恢复验证通过的完整交班材料，会按巡检字段送入「巡检记录」，可直接发起巡检复查。</p>
+  <div id="received-items"></div>
 </section>
 </main><script type="module" src="./main.js"></script></body></html>

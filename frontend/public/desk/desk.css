@@ -31,6 +31,33 @@ header {
 header a {
   float: right;
 }
+header a + a {
+  margin-left: 12px;
+}
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 6px 0 12px;
+}
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: inherit;
+  text-decoration: none;
+  background: #edf2ef;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.button-link.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
 h1 {
   font-size: clamp(26px, 5vw, 44px);
   line-height: 1.18;
@@ -150,4 +177,194 @@ summary {
 body main {
   max-width: 620px;
   padding-bottom: max(42px, env(safe-area-inset-bottom));
+}
+
+/* ===== 观察确认 / 交班流程 ===== */
+.obs-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.obs-site {
+  font-size: 17px;
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.obs-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 6px 0;
+}
+.obs-meta {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.obs-meta code,
+.confirm-stub code,
+.handover-box code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  background: #eef3f0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 1px 6px;
+  color: var(--ink);
+}
+.badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #edf2ef;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.badge.confirmed {
+  background: #e2f1ea;
+  border-color: #9cc8b7;
+  color: #166554;
+}
+.badge.editing {
+  background: #f3f5f3;
+}
+.badge.handover {
+  background: #fff3e2;
+  border-color: #e6c48f;
+  color: #8a5310;
+}
+.badge.handover.received,
+.badge.handover.delivered {
+  background: #e2f1ea;
+  border-color: #9cc8b7;
+  color: #166554;
+}
+.badge.handover.awaiting,
+.badge.handover.interrupted {
+  background: #fdecea;
+  border-color: #e7b4b1;
+  color: #a22b28;
+}
+.badge.handover.superseded {
+  background: #eceff1;
+  color: #546e7a;
+}
+.confirm-stub {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px dashed #7fb3a2;
+  border-radius: 10px;
+  background: #f2f9f6;
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+}
+.confirm-stub .stub-title {
+  font-weight: 700;
+  color: #166554;
+}
+.handover-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e6c48f;
+  border-radius: 10px;
+  background: #fffaf1;
+  font-size: 13px;
+  display: grid;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.handover-top {
+  font-weight: 600;
+}
+.handover-time {
+  color: var(--muted);
+  font-size: 12px;
+}
+.receipt-line {
+  color: #166554;
+  font-weight: 600;
+}
+.obs-detail {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.obs-detail summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+.check-list,
+.event-list {
+  margin: 8px 0 0;
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+.check-list li,
+.event-list li {
+  font-size: 12px;
+  color: var(--muted);
+}
+.check-list .check-ok {
+  color: #166554;
+}
+.check-list .check-bad {
+  color: #a22b28;
+  font-weight: 700;
+}
+.event-list li {
+  border-top: 1px dotted var(--line);
+  padding-top: 3px;
+}
+.row-actions {
+  margin-top: 12px;
+}
+.row-actions button,
+.row-actions .button-link {
+  flex: 1 1 auto;
+  min-width: 132px;
+  font-size: 14px;
+  padding: 9px 12px;
+  min-height: 44px;
+}
+.recovery-section {
+  border-color: #e6c48f;
+  background: #fffdf8;
+}
+.recovery-state {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  color: #8a5310;
+}
+#recovery-items article {
+  border-top: 1px solid #ecd9b8;
+}
+article.highlight {
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px rgba(22, 101, 84, 0.35);
+  animation: obs-flash 1.6s ease-out;
+}
+@keyframes obs-flash {
+  0% {
+    background: #e2f1ea;
+  }
+  100% {
+    background: transparent;
+  }
+}
+@media (max-width: 520px) {
+  header a + a {
+    margin-left: 0;
+    margin-top: 8px;
+  }
+  .row-actions button,
+  .row-actions .button-link {
+    flex-basis: 100%;
+  }
 }

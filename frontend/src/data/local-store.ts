@@ -4,8 +4,48 @@ import type { EntryRow } from './types'
 // 本地持久化：数据放在 localStorage 里，刷新、关掉再打开都还在。
 const STORAGE_KEY = 'flood-control-patrol:entries'
 
+// 移动工作台（/desk/）交付的完整交班材料通道，与本应用同源共享 localStorage。
+// 桌面端 confirmation/bridge 按 patrol 字段写入这些行，巡检记录页合并后即可查看
+// 已接材料并发起巡检复查。
+const DESK_RECEIVED_KEY = 'field-notebook:received-patrol'
+
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
+}
+
+function readDeskReceivedPatrol(): EntryRow[] {
+  if (typeof window === 'undefined' || !window.localStorage) return []
+  try {
+    const raw = window.localStorage.getItem(DESK_RECEIVED_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? (parsed as EntryRow[]) : []
+  } catch {
+    return []
+  }
+}
+
+/**
+ * 把移动工作台已接交班材料合并进巡检记录（patrol）。
+ * 以 deskHandoverId 幂等去重：主存储里已存在同一交班时以主存储状态为准
+ * （例如检查员已在巡检页执行过状态动作）。
+ */
+function mergeDeskReceived(parsed: Record<string, EntryRow[]>): Record<string, EntryRow[]> {
+  const deskRows = readDeskReceivedPatrol()
+  if (deskRows.length === 0) return parsed
+  const patrol = [...(parsed.patrol ?? [])]
+  const knownHandovers = new Set(
+    patrol
+      .map((row) => String((row as Record<string, unknown>).deskHandoverId ?? ''))
+      .filter(Boolean),
+  )
+  for (const row of deskRows) {
+    const handoverId = String((row as Record<string, unknown>).deskHandoverId ?? '')
+    if (handoverId && knownHandovers.has(handoverId)) continue
+    patrol.push(row)
+    if (handoverId) knownHandovers.add(handoverId)
+  }
+  return { ...parsed, patrol }
 }
 
 function readStorage(): Record<string, EntryRow[]> {
@@ -16,14 +56,14 @@ function readStorage(): Record<string, EntryRow[]> {
   const raw = window.localStorage.getItem(STORAGE_KEY)
   if (!raw) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback))
-    return fallback
+    return mergeDeskReceived(fallback)
   }
   try {
     const parsed = JSON.parse(raw) as Record<string, EntryRow[]>
-    return { ...fallback, ...parsed }
+    return { ...fallback, ...mergeDeskReceived(parsed) }
   } catch {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback))
-    return fallback
+    return mergeDeskReceived(fallback)
   }
 }
 
